@@ -5,64 +5,398 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cloud Calculator</title>
   <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --btn: #1e293b;
+      --btn-hover: #334155;
+      --op: #1d4ed8;
+      --op-hover: #2563eb;
+      --eq: #10b981;
+      --eq-hover: #059669;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+    }
+
+    body.light {
+      --bg: #eef2ff;
+      --card: rgba(255, 255, 255, 0.95);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #64748b;
+      --btn: #f1f5f9;
+      --btn-hover: #e2e8f0;
+      --op: #dbeafe;
+      --op-hover: #bfdbfe;
+      --eq: #2563eb;
+      --eq-hover: #1d4ed8;
+      --danger: #fee2e2;
+      --danger-hover: #fecaca;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      max-width: 360px;
-      margin: 60px auto;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
       padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.28), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.2), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
     }
-    input, select, button {
+
+    .app {
       width: 100%;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 16px;
-      box-sizing: border-box;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
     }
-    #result {
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    body.light .badge {
+      color: #1d4ed8;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--btn);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .screen {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: right;
+    }
+
+    body.light .screen {
+      background: rgba(241, 245, 249, 0.8);
+    }
+
+    .expression {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #display {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button.key {
+      border: 1px solid var(--border);
+      background: var(--btn);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 14px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button.key:hover {
+      background: var(--btn-hover);
+    }
+
+    button.key:active {
+      transform: scale(0.96);
+    }
+
+    button.op {
+      background: var(--op);
+      color: #ffffff;
+    }
+
+    button.op:hover {
+      background: var(--op-hover);
+    }
+
+    body.light button.op {
+      color: #1e3a8a;
+    }
+
+    button.eq {
+      background: var(--eq);
+      color: #ffffff;
+    }
+
+    button.eq:hover {
+      background: var(--eq-hover);
+    }
+
+    button.clear {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    button.clear:hover {
+      background: var(--danger-hover);
+    }
+
+    body.light button.clear {
+      color: #991b1b;
+    }
+
+    .history {
       margin-top: 16px;
-      font-weight: bold;
-      font-size: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .history-clear {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    body.light .history-clear {
+      color: #2563eb;
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+    }
+
+    .history-list li {
+      padding: 4px 6px;
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .history-list li:hover {
+      background: var(--btn);
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-  <h2>Basic Cloud Calculator</h2>
-  <input id="num1" type="number" step="any" placeholder="First number" />
-  <select id="operator">
-    <option value="+">Addition (+)</option>
-    <option value="-">Subtraction (-)</option>
-    <option value="*">Multiplication (*)</option>
-    <option value="/">Division (/)</option>
-  </select>
-  <input id="num2" type="number" step="any" placeholder="Second number" />
-  <button id="calcBtn" type="button">Calculate</button>
-  <div id="result">Result: -</div>
+  <main class="app">
+    <div class="header">
+      <span class="badge">AWS S3 + CI/CD</span>
+      <button class="theme-btn" id="themeToggle" type="button">Light Mode</button>
+    </div>
 
-  <script type="module">
-    import { add, subtract, multiply, divide } from "./calculator.js";
+    <div class="screen">
+      <div class="expression" id="expression"></div>
+      <input type="text" id="display" readonly value="0" aria-label="Calculator display" />
+    </div>
 
-    document.getElementById("calcBtn").addEventListener("click", () => {
-      const a = document.getElementById("num1").value;
-      const b = document.getElementById("num2").value;
-      const op = document.getElementById("operator").value;
-      const out = document.getElementById("result");
+    <div class="grid">
+      <button class="key clear" type="button" onclick="clearAll()">AC</button>
+      <button class="key" type="button" onclick="backspace()">⌫</button>
+      <button class="key" type="button" onclick="applyPercent()">%</button>
+      <button class="key op" type="button" onclick="chooseOperator('/')">÷</button>
 
-      if (a === "" || b === "") {
-        out.textContent = "Result: Enter both numbers";
+      <button class="key" type="button" onclick="appendDigit('7')">7</button>
+      <button class="key" type="button" onclick="appendDigit('8')">8</button>
+      <button class="key" type="button" onclick="appendDigit('9')">9</button>
+      <button class="key op" type="button" onclick="chooseOperator('*')">×</button>
+
+      <button class="key" type="button" onclick="appendDigit('4')">4</button>
+      <button class="key" type="button" onclick="appendDigit('5')">5</button>
+      <button class="key" type="button" onclick="appendDigit('6')">6</button>
+      <button class="key op" type="button" onclick="chooseOperator('-')">−</button>
+
+      <button class="key" type="button" onclick="appendDigit('1')">1</button>
+      <button class="key" type="button" onclick="appendDigit('2')">2</button>
+      <button class="key" type="button" onclick="appendDigit('3')">3</button>
+      <button class="key op" type="button" onclick="chooseOperator('+')">+</button>
+
+      <button class="key" type="button" onclick="toggleSign()">+/−</button>
+      <button class="key" type="button" onclick="appendDigit('0')">0</button>
+      <button class="key" type="button" onclick="appendDigit('.')">.</button>
+      <button class="key eq" type="button" onclick="compute()">=</button>
+    </div>
+
+    <section class="history">
+      <div class="history-header">
+        <span>Recent Calculations</span>
+        <button class="history-clear" type="button" onclick="clearHistory()">Clear</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+  </main>
+
+  <script src="calculator.js"></script>
+  <script>
+    let current = "0";
+    let previous = null;
+    let operator = null;
+    let resetNext = false;
+
+    const displayEl = document.getElementById("display");
+    const exprEl = document.getElementById("expression");
+    const historyListEl = document.getElementById("historyList");
+    const themeToggleBtn = document.getElementById("themeToggle");
+
+    function render() {
+      displayEl.value = current;
+      const symbolMap = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+      exprEl.textContent = previous !== null && operator
+        ? `${previous} ${symbolMap[operator]}`
+        : "";
+    }
+
+    function appendDigit(digit) {
+      if (resetNext) {
+        current = digit === "." ? "0." : digit;
+        resetNext = false;
+      } else if (digit === ".") {
+        if (!current.includes(".")) current += ".";
+      } else {
+        current = current === "0" ? digit : current + digit;
+      }
+      render();
+    }
+
+    function chooseOperator(nextOp) {
+      if (operator !== null && !resetNext) {
+        compute();
+      }
+      previous = parseFloat(current);
+      operator = nextOp;
+      resetNext = true;
+      render();
+    }
+
+    function compute() {
+      if (previous === null || operator === null) return;
+      const second = parseFloat(current);
+      let result;
+
+      try {
+        if (operator === "+") result = add(previous, second);
+        if (operator === "-") result = subtract(previous, second);
+        if (operator === "*") result = multiply(previous, second);
+        if (operator === "/") result = divide(previous, second);
+      } catch (err) {
+        current = "Error";
+        exprEl.textContent = err.message;
+        previous = null;
+        operator = null;
+        resetNext = true;
+        render();
         return;
       }
 
-      try {
-        let value;
-        if (op === "+") value = add(a, b);
-        if (op === "-") value = subtract(a, b);
-        if (op === "*") value = multiply(a, b);
-        if (op === "/") value = divide(a, b);
-        out.textContent = `Result: ${value}`;
-      } catch (err) {
-        out.textContent = `Error: ${err.message}`;
+      const formatted = Number.isFinite(result) ? String(Number(result.toFixed(8))) : "Error";
+      const symbolMap = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+      addHistory(`${previous} ${symbolMap[operator]} ${second} = ${formatted}`);
+
+      current = formatted;
+      previous = null;
+      operator = null;
+      resetNext = true;
+      render();
+    }
+
+    function clearAll() {
+      current = "0";
+      previous = null;
+      operator = null;
+      resetNext = false;
+      render();
+    }
+
+    function backspace() {
+      if (resetNext || current.length === 1 || current === "Error") {
+        current = "0";
+        resetNext = false;
+      } else {
+        current = current.slice(0, -1);
       }
-    });
-  </script>
-</body>
-</html>
+      render();
+    }
+
+    function toggleSign() {
+      if (current === "0" || current === "Error") return;
+      current = current.startsWith("-") ? current.slice(1) : "-" + current;
+      render();
+    }
+
+    function applyPercent() {
+      const val = parseFloat(current);
+      if (Number.isNaN(val)) return;
+      current = String(Number((val / 100).toFixed(8)));
+      render();
+    }
+
+    function addHistory(entry) {
+      const li = document.createElement("li");
+      li.textContent = entry;
+      li.title = "Click to load result";
+      li.onclick = () => {
+        const parts = entry.split(" = ");
+        if (parts[1]) {
+          current = parts
