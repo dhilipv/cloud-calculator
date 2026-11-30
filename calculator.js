@@ -1,20 +1,22 @@
-export function add(a, b) {
-  return Number(a) + Number(b);
+function add(a, b) {
+  return a + b;
 }
 
-export function subtract(a, b) {
-  return Number(a) - Number(b);
+function subtract(a, b) {
+  return a - b;
 }
 
-export function multiply(a, b) {
-  return Number(a) * Number(b);
+function multiply(a, b) {
+  return a * b;
 }
 
-export function divide(a, b) {
-  const numA = Number(a);
-  const numB = Number(b);
-  if (numB === 0) {
+function divide(a, b) {
+  if (b === 0) {
     throw new Error("Cannot divide by zero");
   }
-  return numA / numB;
+  return a / b;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { add, subtract, multiply, divide };
 }
