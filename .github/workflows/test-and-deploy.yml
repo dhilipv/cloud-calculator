@@ -1,6 +1,3 @@
-New-Item -ItemType Directory -Path ".github\workflows" -Force | Out-Null
-
-@'
 name: Test and Deploy Calculator
 
 on:
@@ -33,4 +30,3 @@ jobs:
         run: |
           aws s3 cp index.html s3://${{ secrets.S3_BUCKET_NAME }}/index.html
           aws s3 cp calculator.js s3://${{ secrets.S3_BUCKET_NAME }}/calculator.js
-'@ | Set-Content -Path ".github\workflows\test-and-deploy.yml" -Encoding UTF8
