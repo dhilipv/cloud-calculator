@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 360px;
+      margin: 60px auto;
+      padding: 20px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    #result {
+      margin-top: 16px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Basic Cloud Calculator</h2>
+  <input id="num1" type="number" step="any" placeholder="First number" />
+  <select id="operator">
+    <option value="+">Addition (+)</option>
+    <option value="-">Subtraction (-)</option>
+    <option value="*">Multiplication (*)</option>
+    <option value="/">Division (/)</option>
+  </select>
+  <input id="num2" type="number" step="any" placeholder="Second number" />
+  <button id="calcBtn" type="button">Calculate</button>
+  <div id="result">Result: -</div>
+
+  <script type="module">
+    import { add, subtract, multiply, divide } from "./calculator.js";
+
+    document.getElementById("calcBtn").addEventListener("click", () => {
+      const a = document.getElementById("num1").value;
+      const b = document.getElementById("num2").value;
+      const op = document.getElementById("operator").value;
+      const out = document.getElementById("result");
+
+      if (a === "" || b === "") {
+        out.textContent = "Result: Enter both numbers";
+        return;
+      }
+
+      try {
+        let value;
+        if (op === "+") value = add(a, b);
+        if (op === "-") value = subtract(a, b);
+        if (op === "*") value = multiply(a, b);
+        if (op === "/") value = divide(a, b);
+        out.textContent = `Result: ${value}`;
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
